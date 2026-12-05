@@ -675,6 +675,7 @@ def init_db():
         _add_column_if_missing(c, "users", "display_name", "display_name TEXT NOT NULL DEFAULT ''")
         _add_column_if_missing(c, "devices", "offline_escalated_at", "offline_escalated_at TEXT")
         _add_column_if_missing(c, "sessions", "last_seen_at", "last_seen_at TEXT")
+        _add_column_if_missing(c, "mfa_pending", "attempts", "attempts INTEGER NOT NULL DEFAULT 0")
         _add_column_if_missing(c, "calendar_integrations", "auth_mode", "auth_mode TEXT NOT NULL DEFAULT 'ics'")
         _add_column_if_missing(c, "calendar_integrations", "remote_calendar_id", "remote_calendar_id TEXT DEFAULT ''")
         _add_column_if_missing(c, "calendar_integrations", "client_id", "client_id TEXT DEFAULT ''")
@@ -1340,17 +1341,22 @@ def initial_setup(payload: ChangePasswordRequest, request: Request):
 def login(payload: LoginRequest, request: Request, response: Response):
     ip = client_ip(request)
     with db() as c:
+        # Serialize failure counter updates so parallel attempts cannot lose them.
+        c.execute("BEGIN IMMEDIATE")
         user = c.execute("SELECT * FROM users WHERE username=?", (payload.username,)).fetchone()
+        prior_attempts = user["failed_attempts"] if user else 0
 
         if user and user["locked_until"]:
             if dt.datetime.fromisoformat(user["locked_until"]) > dt.datetime.now(dt.timezone.utc):
                 audit(c, payload.username, "login_blocked_locked", ip=ip)
+                c.commit()
                 raise HTTPException(423, "Account locked due to repeated failed logins. Try again later.")
             c.execute("UPDATE users SET locked_until=NULL, failed_attempts=0 WHERE id=?", (user["id"],))
+            prior_attempts = 0
 
         if not user or not verify_password(payload.password, user["password_salt"], user["password_hash"]):
             if user:
-                attempts = user["failed_attempts"] + 1
+                attempts = prior_attempts + 1
                 if attempts >= MAX_FAILED_ATTEMPTS:
                     locked_until = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=LOCKOUT_SECONDS)).isoformat()
                     c.execute("UPDATE users SET failed_attempts=?, locked_until=? WHERE id=?", (attempts, locked_until, user["id"]))
@@ -1358,6 +1364,7 @@ def login(payload: LoginRequest, request: Request, response: Response):
                 else:
                     c.execute("UPDATE users SET failed_attempts=? WHERE id=?", (attempts, user["id"]))
             audit(c, payload.username, "login_failed", ip=ip)
+            c.commit()
             # Same generic message whether the username exists or not, so this
             # endpoint doesn't double as a username-enumeration oracle.
             raise HTTPException(401, "Invalid username or password")
@@ -1374,7 +1381,6 @@ def login(payload: LoginRequest, request: Request, response: Response):
                 "INSERT INTO mfa_pending(token,user_id,created_at,expires_at) VALUES(?,?,?,?)",
                 (pending_token, user["id"], now(), expires_at),
             )
-            c.execute("UPDATE users SET failed_attempts=0, locked_until=NULL WHERE id=?", (user["id"],))
             audit(c, user["username"], "login_password_ok_awaiting_mfa", ip=ip)
             return {"ok": True, "mfa_required": True, "pending_token": pending_token}
 
@@ -1389,14 +1395,23 @@ def login(payload: LoginRequest, request: Request, response: Response):
 def mfa_verify(payload: MfaVerifyRequest, request: Request, response: Response):
     ip = client_ip(request)
     with db() as c:
+        # Claim an attempt under SQLite's write lock before checking the code.
+        # This prevents concurrent requests from bypassing the per-token limit.
+        claimed = c.execute("UPDATE mfa_pending SET attempts=attempts+1 WHERE token=? AND expires_at>? AND attempts<?",
+                            (payload.pending_token, now(), MAX_FAILED_ATTEMPTS))
+        if not claimed.rowcount:
+            c.execute("DELETE FROM mfa_pending WHERE token=? AND (expires_at<=? OR attempts>=?)",
+                      (payload.pending_token, now(), MAX_FAILED_ATTEMPTS))
+            c.commit()
+            raise HTTPException(401, "MFA session expired - please log in again")
         pending = c.execute("SELECT * FROM mfa_pending WHERE token=?", (payload.pending_token,)).fetchone()
-        if not pending:
-            raise HTTPException(401, "MFA session expired - please log in again")
-        if dt.datetime.fromisoformat(pending["expires_at"]) < dt.datetime.now(dt.timezone.utc):
-            c.execute("DELETE FROM mfa_pending WHERE token=?", (payload.pending_token,))
-            raise HTTPException(401, "MFA session expired - please log in again")
 
         user = c.execute("SELECT * FROM users WHERE id=?", (pending["user_id"],)).fetchone()
+        if user and user["locked_until"] and dt.datetime.fromisoformat(user["locked_until"]) > dt.datetime.now(dt.timezone.utc):
+            c.execute("DELETE FROM mfa_pending WHERE user_id=?", (user["id"],))
+            audit(c, user["username"], "login_blocked_locked", ip=ip)
+            c.commit()
+            raise HTTPException(423, "Account locked due to repeated failed logins. Try again later.")
         mfa = c.execute("SELECT secret FROM mfa_secrets WHERE user_id=? AND enabled=1", (user["id"],)).fetchone()
 
         code = payload.code.strip()
@@ -1415,11 +1430,21 @@ def mfa_verify(payload: MfaVerifyRequest, request: Request, response: Response):
 
         if not code_ok:
             audit(c, user["username"], "mfa_verify_failed", ip=ip)
+            attempts = user["failed_attempts"] + 1
+            locked_until = ((dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=LOCKOUT_SECONDS)).isoformat()
+                            if attempts >= MAX_FAILED_ATTEMPTS else None)
+            c.execute("UPDATE users SET failed_attempts=?, locked_until=? WHERE id=?", (attempts, locked_until, user["id"]))
+            if locked_until:
+                c.execute("DELETE FROM mfa_pending WHERE user_id=?", (user["id"],))
+                audit(c, user["username"], "account_locked", details="Repeated failed MFA attempts", ip=ip)
+            elif pending["attempts"] >= MAX_FAILED_ATTEMPTS:
+                c.execute("DELETE FROM mfa_pending WHERE token=?", (payload.pending_token,))
+            c.commit()
             raise HTTPException(401, "Invalid authentication code")
 
         c.execute("DELETE FROM mfa_pending WHERE token=?", (payload.pending_token,))
         token, csrf_token = _issue_session(c, user["id"])
-        c.execute("UPDATE users SET last_login_at=? WHERE id=?", (now(), user["id"]))
+        c.execute("UPDATE users SET last_login_at=?, failed_attempts=0, locked_until=NULL WHERE id=?", (now(), user["id"]))
         remaining = None
         if backup_used:
             remaining = c.execute(
@@ -9664,7 +9689,7 @@ function installSidebarNavigation(){
 }
 installSidebarNavigation();
 async function doLogin(e){e.preventDefault();const err=document.getElementById('loginErr');err.textContent='';try{let r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:loginUser.value,password:loginPass.value})});if(r.status===423){err.textContent='Account temporarily locked due to repeated failed logins. Try again later.';return false}if(!r.ok){err.textContent=r.status===401?'Invalid username or password':r.status===429?'Too many sign-in attempts. Please try again later.':'The GODSEYE server could not process sign-in. Check the server and try again.';return false}let data=await r.json();if(data.mfa_required){PENDING_MFA_TOKEN=data.pending_token;document.getElementById('authOverlay').style.display='none';document.getElementById('mfaLoginOverlay').style.display='grid';return false}if(data.must_change_password){document.getElementById('authOverlay').style.display='none';document.getElementById('pwOverlay').style.display='grid';return false}await boot()}catch(e){err.textContent='Unable to reach the GODSEYE server. Check the server connection and try again.'}return false}
-async function doMfaVerify(e){e.preventDefault();const err=document.getElementById('mfaLoginErr');err.textContent='';try{let r=await fetch('/api/v1/auth/mfa/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pending_token:PENDING_MFA_TOKEN,code:mfaCode.value.trim()})});if(!r.ok){err.textContent=r.status===401?'Invalid code or expired sign-in. Please try again.':'The GODSEYE server could not verify your code. Check the server and try again.';return false}let data=await r.json();PENDING_MFA_TOKEN=null;if(data.must_change_password){document.getElementById('mfaLoginOverlay').style.display='none';document.getElementById('pwOverlay').style.display='grid';return false}await boot()}catch(e){err.textContent='Unable to reach the GODSEYE server. Check the server connection and try again.'}return false}
+async function doMfaVerify(e){e.preventDefault();const err=document.getElementById('mfaLoginErr');err.textContent='';try{let r=await fetch('/api/v1/auth/mfa/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pending_token:PENDING_MFA_TOKEN,code:mfaCode.value.trim()})});if(!r.ok){err.textContent=r.status===401?'Invalid code or expired sign-in. Please try again.':r.status===423?'Account temporarily locked due to repeated failed logins. Try again later.':'The GODSEYE server could not verify your code. Check the server and try again.';return false}let data=await r.json();PENDING_MFA_TOKEN=null;if(data.must_change_password){document.getElementById('mfaLoginOverlay').style.display='none';document.getElementById('pwOverlay').style.display='grid';return false}await boot()}catch(e){err.textContent='Unable to reach the GODSEYE server. Check the server connection and try again.'}return false}
 function openChangePassword(){document.getElementById('pwOverlay').style.display='grid'}
 async function doChangePassword(e){e.preventDefault();const err=document.getElementById('pwErr');err.textContent='';try{await json('/api/v1/auth/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:curPass.value,new_password:newPass.value})});curPass.value='';newPass.value='';showLogin();loginPass.value='';document.getElementById('loginErr').textContent='Password changed. Sign in with your new password.';loginPass.focus()}catch(e){err.textContent='Could not change password — check your current password'}return false}
 async function logout(){try{const response=await fetch('/api/v1/auth/logout',{method:'POST',headers:{'X-CSRF-Token':getCookie('godseye_csrf')||''},signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('HTTP '+response.status);showLogin()}catch(e){alert('Could not sign out. Check the connection and try again.')}}
@@ -11412,14 +11437,16 @@ async def import_full_backup(request: Request, user=Depends(require_admin)):
         raise HTTPException(400, "Empty backup bundle")
     try:
         with zipfile.ZipFile(io.BytesIO(b"".join(parts))) as bundle:
-            if set(bundle.namelist()) != {"manifest.json", "database.db", "secret.key", "settings.json"}:
+            names = bundle.namelist()
+            if len(names) != 4 or set(names) != {"manifest.json", "database.db", "secret.key", "settings.json"}:
                 raise ValueError("Unexpected backup bundle contents")
+            limits = {"manifest.json": 64 * 1024, "settings.json": 16 * 1024 * 1024,
+                      "database.db": max_size, "secret.key": 4096}
+            if any(bundle.getinfo(name).file_size > limit for name, limit in limits.items()):
+                raise ValueError("Backup bundle contents exceed limits")
             manifest = json.loads(bundle.read("manifest.json"))
             if manifest.get("format") != "godseye-full-backup" or manifest.get("version") != 1:
                 raise ValueError("Unsupported backup bundle")
-            db_info = bundle.getinfo("database.db")
-            if db_info.file_size > max_size or bundle.getinfo("secret.key").file_size > 4096:
-                raise ValueError("Backup bundle contents exceed limits")
             contents = bundle.read("database.db")
             key = bundle.read("secret.key")
             if hashlib.sha256(contents).hexdigest() != manifest.get("database_sha256") or hashlib.sha256(key).hexdigest() != manifest.get("key_sha256"):
