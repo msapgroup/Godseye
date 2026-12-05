@@ -283,3 +283,22 @@ def test_disk_list_does_not_expose_internal_validation_errors(tmp_path, monkeypa
         raise offsite_backup.SameFilesystemError('same filesystem')
     monkeypatch.setattr(offsite_backup, 'validate_local_disk', same_disk)
     assert offsite_backup.discover_local_disks(tmp_path / 'db') == []
+
+
+@pytest.mark.parametrize('member, size', [('manifest.json', 64 * 1024 + 1), ('settings.json', 16 * 1024 * 1024 + 1)])
+def test_import_rejects_oversized_compressed_metadata(tmp_path, monkeypatch, member, size):
+    import io
+    monkeypatch.setattr(main, 'DB_PATH', tmp_path / 'server.db')
+    main.init_db()
+    password = 'GODSEYE-strong-test-2026!'
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+        for name, content in {'manifest.json': b'{}', 'database.db': b'db', 'secret.key': b'key', 'settings.json': b'{}'}.items():
+            z.writestr(name, b' ' * size if name == member else content)
+    assert len(archive.getvalue()) < 100000
+    with TestClient(main.app) as admin:
+        assert admin.post('/api/v1/auth/setup', json={'current_password': '', 'new_password': password}).status_code == 200
+        assert admin.post('/api/v1/auth/login', json={'username': 'admin', 'password': password}).status_code == 200
+        response = admin.post('/api/v1/appliance/backups/import', content=archive.getvalue(), headers={'X-CSRF-Token': admin.cookies['godseye_csrf'], 'Content-Type': 'application/zip'})
+        assert response.status_code == 400
+        assert 'exceed limits' in response.text
