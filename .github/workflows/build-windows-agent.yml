@@ -284,6 +284,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: GODSEYE-Agent-2.4.5-Setup-EDR-screens
           path: ${{ runner.temp }}/godseye-setup-*.png
           if-no-files-found: ignore
@@ -341,6 +342,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: GODSEYE-Windows-Agent-x64-2.4.5-integrated
           path: |
             windows/agent-x64/GODSEYE.Agent.exe
@@ -360,6 +362,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: GODSEYE-v4.31.0-with-agent
           path: |
             GODSEYE-v4.31.0-with-agent.zip
