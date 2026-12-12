@@ -88,10 +88,10 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: GODSEYE-server-4.31.0-no-agent
           path: GODSEYE-server-4.31.0-no-agent.zip
           if-no-files-found: error
-          retention-days: 30
 
   # Keep OIDC/attestation write permissions out of the test job and PR contexts.
   # Only successful test builds on the official main branch receive provenance.
@@ -135,7 +135,7 @@ jobs:
       - name: Upload release checksum
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: GODSEYE-server-4.31.0-no-agent-sha256
           path: dist/GODSEYE-server-4.31.0-no-agent.zip.sha256
           if-no-files-found: error
-          retention-days: 30
