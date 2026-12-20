@@ -58,7 +58,12 @@ case "${1:-}" in
     ls -ld "$INSTALL_DIR" 2>/dev/null || true
     ls -ld "$DATA_DIR" 2>/dev/null || true
     ls -l "$DATA_DIR/godseye.db" 2>/dev/null || true
-    cat "$ENV_FILE" 2>/dev/null || true
+    if [[ -f "$ENV_FILE" ]]; then
+      echo "Environment file: $ENV_FILE (contents hidden to protect secrets)"
+      ls -l "$ENV_FILE"
+    else
+      echo "Environment file: not found"
+    fi
     echo "--- tool availability ---"
     for bin in arp-scan nmap ip ping dig avahi-browse nbtscan snmpget snmpwalk traceroute sqlite3 wakeonlan mosquitto_pub curl jq clamscan yara lynis tcpdump; do
       if command -v "$bin" >/dev/null 2>&1; then echo "OK   $bin -> $(command -v "$bin")"; else echo "MISS $bin"; fi
@@ -109,7 +114,7 @@ if [[ "$(dpkg --print-architecture)" == "armhf" ]]; then
 fi
 check_python_version
 
-for bin in python3 ip ping nmap arp-scan dig traceroute avahi-browse nbtscan snmpget snmpwalk sqlite3 rsync; do
+for bin in python3 ip ping nmap arp-scan dig traceroute avahi-browse nbtscan snmpget snmpwalk sqlite3 rsync findmnt; do
   command -v "$bin" >/dev/null 2>&1 || { echo "Required program missing after install: $bin"; exit 1; }
 done
 
@@ -240,7 +245,13 @@ install -m 0755 "$INSTALL_DIR/godseye-release-audit" /usr/local/sbin/godseye-rel
 install -m 0755 "$INSTALL_DIR/godseye-evidence-capture" /usr/local/sbin/godseye-evidence-capture
 install -m 0755 "$INSTALL_DIR/godseye-reboot" /usr/local/sbin/godseye-reboot
 install -m 0755 "$INSTALL_DIR/godseye-mount-backup" /usr/local/sbin/godseye-mount-backup
-install -d -o root -g root -m 0755 /var/lib/godseye-local-backup
+# A mounted backup disk may use VFAT/exFAT, where ownership is controlled by
+# mount options and cannot be changed with chown. Never alter a mounted disk.
+if findmnt -rn --mountpoint /var/lib/godseye-local-backup >/dev/null; then
+  echo "Backup disk already mounted; preserving mount ownership and permissions."
+else
+  install -d -o root -g root -m 0755 /var/lib/godseye-local-backup
+fi
 cat >/etc/sudoers.d/godseye-production <<'EOF2'
 godseye ALL=(root) NOPASSWD: /usr/local/sbin/godseye-apply-update *
 godseye ALL=(root) NOPASSWD: /usr/local/sbin/godseye-evidence-capture *

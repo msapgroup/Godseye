@@ -66,3 +66,48 @@ def test_backup_restore_and_exports(tmp_path, monkeypatch):
     report={'title':'GODSEYE Test','generated_at':'2026-09-09T00:00:00+00:00','summary':{'devices':4,'online':3}}
     assert b'Metric,Value' in ah.report_csv_bytes(report)
     assert ah.report_pdf_bytes(report).startswith(b'%PDF')
+
+
+def test_installer_doctor_does_not_print_environment_secrets(tmp_path):
+    import subprocess
+    from pathlib import Path
+
+    config = tmp_path / "godseye.env"
+    config.write_text("GODSEYE_SECRET=doctor-test-secret-12345\\n")
+    installer = Path(__file__).resolve().parents[1] / "install.sh"
+    script = tmp_path / "install.sh"
+    script.write_text(installer.read_text().replace(
+        'ENV_FILE="/etc/godseye.env"', f'ENV_FILE="{config}"'
+    ))
+    result = subprocess.run(
+        ["bash", str(script), "--doctor"], capture_output=True, text=True, timeout=30
+    )
+    assert result.returncode == 0
+    assert "doctor-test-secret-12345" not in result.stdout
+    assert "contents hidden to protect secrets" in result.stdout
+
+
+def test_installer_preserves_a_mounted_backup_disk(tmp_path):
+    import os
+    import subprocess
+    from pathlib import Path
+
+    installer = (Path(__file__).resolve().parents[1] / "install.sh").read_text()
+    start = installer.index("# A mounted backup disk may use VFAT/exFAT")
+    end = installer.index("cat >/etc/sudoers.d/godseye-production", start)
+    block = installer[start:end]
+    commands = tmp_path / "bin"
+    commands.mkdir()
+    marker = tmp_path / "install-called"
+    findmnt = commands / "findmnt"
+    install = commands / "install"
+    install.write_text(f"#!/bin/sh\ntouch '{marker}'\n")
+    install.chmod(0o755)
+    env = dict(os.environ, PATH=str(commands) + os.pathsep + os.environ["PATH"])
+    for mounted in (True, False):
+        marker.unlink(missing_ok=True)
+        findmnt.write_text("#!/bin/sh\nexit " + ("0" if mounted else "1") + "\n")
+        findmnt.chmod(0o755)
+        result = subprocess.run(["bash", "-e", "-c", block], env=env, capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        assert marker.exists() is not mounted
