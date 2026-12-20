@@ -101,12 +101,12 @@ def test_installer_preserves_a_mounted_backup_disk(tmp_path):
     marker = tmp_path / "install-called"
     findmnt = commands / "findmnt"
     install = commands / "install"
-    install.write_text(f"#!/bin/sh\\ntouch '{marker}'\\n")
+    install.write_text(f"#!/bin/sh\ntouch '{marker}'\n")
     install.chmod(0o755)
     env = dict(os.environ, PATH=str(commands) + os.pathsep + os.environ["PATH"])
     for mounted in (True, False):
         marker.unlink(missing_ok=True)
-        findmnt.write_text("#!/bin/sh\\nexit " + ("0" if mounted else "1") + "\\n")
+        findmnt.write_text("#!/bin/sh\nexit " + ("0" if mounted else "1") + "\n")
         findmnt.chmod(0o755)
         result = subprocess.run(["bash", "-e", "-c", block], env=env, capture_output=True, text=True)
         assert result.returncode == 0, result.stderr
