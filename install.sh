@@ -58,7 +58,12 @@ case "${1:-}" in
     ls -ld "$INSTALL_DIR" 2>/dev/null || true
     ls -ld "$DATA_DIR" 2>/dev/null || true
     ls -l "$DATA_DIR/godseye.db" 2>/dev/null || true
-    cat "$ENV_FILE" 2>/dev/null || true
+    if [[ -f "$ENV_FILE" ]]; then
+      echo "Environment file: $ENV_FILE (contents hidden to protect secrets)"
+      ls -l "$ENV_FILE"
+    else
+      echo "Environment file: not found"
+    fi
     echo "--- tool availability ---"
     for bin in arp-scan nmap ip ping dig avahi-browse nbtscan snmpget snmpwalk traceroute sqlite3 wakeonlan mosquitto_pub curl jq clamscan yara lynis tcpdump; do
       if command -v "$bin" >/dev/null 2>&1; then echo "OK   $bin -> $(command -v "$bin")"; else echo "MISS $bin"; fi
