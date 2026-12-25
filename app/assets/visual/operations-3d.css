@@ -1,0 +1,45 @@
+/* GODSEYE dimensional operations theme. Existing controls and live data remain unchanged. */
+html[data-theme="dark"] { color-scheme:dark; }
+html[data-theme="dark"] body, html[data-theme="dark"] .content {background:#061321!important;color:#eaf6ff!important}
+html[data-theme="dark"] .sidebar {background:linear-gradient(180deg,#0c2941 0%,#071b2d 48%,#061522 100%)!important;border-right:1px solid #2a678c!important;box-shadow:5px 0 24px #0008!important}
+html[data-theme="dark"] .v430-brand {border-bottom:1px solid #245476!important;background:linear-gradient(120deg,#0d304b,#0a1d30)!important}
+html[data-theme="dark"] .navsection {color:#71a0bc!important;letter-spacing:.12em!important;font-weight:700!important}
+html[data-theme="dark"] .navitem {border:1px solid transparent!important;border-radius:7px!important;color:#c5dbeb!important;transition:background .15s,border-color .15s!important}
+html[data-theme="dark"] .navitem:hover, html[data-theme="dark"] .navitem.active {background:linear-gradient(90deg,#155781,#0c304b)!important;border-color:#3278a5!important;color:#fff!important;box-shadow:inset 3px 0 #29b9ff,inset 0 1px #78c9f525!important}
+html[data-theme="dark"] .navitem .navicon {width:29px!important;height:29px!important;flex:0 0 29px!important;background-image:url('/assets/visual/operations-icons.png')!important;background-size:400% 400%!important;background-repeat:no-repeat!important;background-position:100% 66.666%!important;filter:drop-shadow(0 2px 3px #000a)}
+html[data-theme="dark"] .navitem .navicon svg {visibility:hidden!important}
+html[data-theme="dark"] .navitem[data-view="overview"] .navicon {background-position:0 0!important}
+html[data-theme="dark"] .navitem[data-view="devices"] .navicon {background-position:33.333% 0!important}
+html[data-theme="dark"] .navitem[data-view="network"] .navicon,html[data-theme="dark"] .navitem[data-view="sites"] .navicon,html[data-theme="dark"] .navitem[data-view="integrations"] .navicon {background-position:66.666% 0!important}
+html[data-theme="dark"] .navitem[data-view="findings"] .navicon,html[data-theme="dark"] .navitem[data-view="event-findings"] .navicon,html[data-theme="dark"] .navitem[data-view="antivirus"] .navicon,html[data-theme="dark"] .navitem[data-view="edr"] .navicon {background-position:100% 0!important}
+html[data-theme="dark"] .navitem[data-view="tools"] .navicon,html[data-theme="dark"] .navitem[data-view="cyber-tools"] .navicon {background-position:0 33.333%!important}
+html[data-theme="dark"] .navitem[data-view="windows-updates"] .navicon,html[data-theme="dark"] .navitem[onclick*="openWindowsAgentModal"] .navicon {background-position:33.333% 33.333%!important}
+html[data-theme="dark"] .navitem[data-view="remote-access"] .navicon {background-position:66.666% 33.333%!important}
+html[data-theme="dark"] .navitem[data-view="tickets"] .navicon {background-position:100% 33.333%!important}
+html[data-theme="dark"] .navitem[data-view="crm"] .navicon,html[data-theme="dark"] .navitem[data-view="email"] .navicon {background-position:0 66.666%!important}
+html[data-theme="dark"] .navitem[data-view="kb"] .navicon,html[data-theme="dark"] .navitem[data-view="about"] .navicon {background-position:33.333% 66.666%!important}
+html[data-theme="dark"] .navitem[data-view="reports"] .navicon,html[data-theme="dark"] .navitem[data-view="audit"] .navicon {background-position:66.666% 66.666%!important}
+html[data-theme="dark"] .navitem[data-view="health"] .navicon,html[data-theme="dark"] .navitem[data-view="monitoring"] .navicon {background-position:0 100%!important}
+html[data-theme="dark"] .navitem[data-view="security"] .navicon,html[data-theme="dark"] .navitem[data-view="rules"] .navicon,html[data-theme="dark"] .navitem[data-view="users"] .navicon {background-position:33.333% 100%!important}
+html[data-theme="dark"] .navitem[data-view="calendar"] .navicon {background-position:66.666% 100%!important}
+html[data-theme="dark"] .v430-header {background:linear-gradient(180deg,#102c43,#0a2033)!important;border-bottom:1px solid #2a6489!important;box-shadow:0 5px 22px #0005!important}
+html[data-theme="dark"] .v430-global-search {background:#071a2a!important;border:1px solid #2d668a!important;box-shadow:inset 0 2px 8px #0006!important;border-radius:7px!important}
+html[data-theme="dark"] .panel,html[data-theme="dark"] .card {background:linear-gradient(145deg,#112e45 0%,#0b2235 50%,#091a2a 100%)!important;border:1px solid #285a7a!important;border-radius:10px!important;box-shadow:inset 0 1px 0 #82c8f52b,0 5px 15px #0005!important}
+html[data-theme="dark"] .panel:hover,html[data-theme="dark"] .stat-action:hover {border-color:#4ab9f0!important}
+html[data-theme="dark"] .table-head {border-bottom:1px solid #24516c!important}
+html[data-theme="dark"] .table-head h2 {color:#eef8ff!important;font-weight:700!important;letter-spacing:.01em!important}
+html[data-theme="dark"] button.primary {background:linear-gradient(#208bd0,#0a568e)!important;border:1px solid #388fbe!important;box-shadow:inset 0 1px #a5e4ff59,0 3px 8px #0005!important}
+html[data-theme="dark"] button.secondary {background:linear-gradient(#173e5a,#0a2235)!important;border-color:#326b8f!important;box-shadow:inset 0 1px #a5e4ff26!important}
+html[data-theme="dark"] .v430-kpi-grid .statcard {min-height:112px!important}
+html[data-theme="dark"] .v430-kpi-grid .staticon {width:48px!important;height:48px!important;background:transparent url('/assets/visual/operations-icons.png') 33.333% 0/400% 400% no-repeat!important;filter:drop-shadow(0 3px 5px #0009)}
+html[data-theme="dark"] .v430-kpi-grid .staticon svg {visibility:hidden!important}
+html[data-theme="dark"] .v430-kpi-grid .statcard:nth-child(2) .staticon {background-position:100% 0!important}
+html[data-theme="dark"] .v430-kpi-grid .statcard:nth-child(3) .staticon {background-position:0 100%!important}
+html[data-theme="dark"] .v430-kpi-grid .statcard:nth-child(4) .staticon {background-position:100% 33.333%!important}
+html[data-theme="dark"] .v430-dashboard-main {grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr)!important}
+html[data-theme="dark"] .v430-dashboard-main .dashboard-map-card {grid-row:span 2!important;min-height:400px!important}
+html[data-theme="dark"] .dashboard-map-card .map-preview-world {min-height:260px!important}
+html[data-theme="dark"] .v430-dashboard-main .traffic,html[data-theme="dark"] .v430-dashboard-main .dashboard-alerts {min-height:200px!important}
+html[data-theme="dark"] .v430-dashboard-main .v430-traffic-panel svg {height:125px!important}
+html[data-theme="dark"] :focus-visible {outline:2px solid #66ccff!important;outline-offset:2px}
+@media(max-width:1100px){html[data-theme="dark"] .v430-dashboard-main{grid-template-columns:1fr!important}html[data-theme="dark"] .v430-dashboard-main .dashboard-map-card{grid-row:auto!important}}
