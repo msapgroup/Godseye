@@ -953,7 +953,8 @@ def godseye_approved_asset():
 
 @app.get("/assets/visual/{asset}", include_in_schema=False)
 def visual_refresh_asset(asset: str):
-    allowed = {"theme.css": "text/css", "dashboard.js": "application/javascript",
+    allowed = {"theme.css": "text/css", "operations-3d.css": "text/css",
+               "operations-icons.png": "image/png", "dashboard.js": "application/javascript",
                "globe.js": "application/javascript", "devices.png": "image/png",
                "devices-business.png": "image/png", "devices-home.png": "image/png",
                "earth-texture.jpg": "image/jpeg", "moving-clouds.png": "image/png",
