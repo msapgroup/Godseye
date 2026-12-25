@@ -518,6 +518,10 @@ Layouts are saved for the signed-in user, so one technician's preferred arrangem
 
 ## Built-in network tools
 
+![GODSEYE Network Tools workspace](docs/screenshots/v431-tools-workspace.png)
+
+Open **Tools** and choose a diagnostic card to check a host, look up DNS, inspect device information, or test network availability. The example targets shown are demonstration values.
+
 The authenticated Network Tools workspace includes practical troubleshooting and administration functions such as:
 
 - Ping
