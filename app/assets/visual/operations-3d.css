@@ -52,3 +52,98 @@ html[data-theme="dark"] .v430-dashboard-main .dashboard-map-card {grid-row:auto!
 html[data-theme="dark"] .v430-dashboard-main .dashboard-alerts {grid-column:1 / -1!important}
 html[data-theme="dark"] .v430-dashboard-bottom {grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media(max-width:1100px){html[data-theme="dark"] .v430-dashboard-main .dashboard-alerts{grid-column:auto!important}html[data-theme="dark"] .v430-dashboard-bottom{grid-template-columns:1fr!important}}
+
+/* Dimensional artwork for the cards throughout the application. */
+html[data-theme] :is(.tool-icon,.cyber-tool-card-icon,.report-type-icon,.report-hero-icon,.calendar-hero-icon,.email-hero-icon,.traffic-title-icon,.traffic-stat-icon,.traffic-section-icon,.traffic-source-icon,.v430-health-icon,.about-feature-icon,.report-section-icon) {
+  --icon-x:66.666%;--icon-y:66.666%;
+  background:transparent url('/assets/visual/operations-icons.png') var(--icon-x) var(--icon-y) / 400% 400% no-repeat!important;
+  border:0!important;box-shadow:none!important;color:transparent!important;
+  filter:drop-shadow(0 3px 4px #0008);
+}
+html[data-theme] :is(.tool-icon,.cyber-tool-card-icon,.report-type-icon,.report-hero-icon,.calendar-hero-icon,.email-hero-icon,.traffic-title-icon,.traffic-stat-icon,.traffic-section-icon,.traffic-source-icon,.v430-health-icon,.about-feature-icon,.report-section-icon) > svg {visibility:hidden!important}
+html[data-theme] :is(.about-feature-icon,.report-section-icon,.traffic-section-icon){font-size:0!important}
+html[data-theme] .tool-icon {--icon-x:0%;--icon-y:33.333%}
+html[data-theme] .report-type-card[data-report-type="network_summary"] .report-type-icon,
+html[data-theme] .report-type-card[data-report-type="integrations_health"] .report-type-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .report-type-card[data-report-type="device_inventory"] .report-type-icon,
+html[data-theme] .report-type-card[data-report-type="device_changes"] .report-type-icon {--icon-x:33.333%;--icon-y:0%}
+html[data-theme] .report-type-card[data-report-type="security_findings"] .report-type-icon {--icon-x:100%;--icon-y:0%}
+html[data-theme] .report-type-card[data-report-type="availability_monitoring"] .report-type-icon,
+html[data-theme] .traffic-stat-icon {--icon-x:0%;--icon-y:100%}
+html[data-theme] .calendar-hero-icon {--icon-x:66.666%;--icon-y:100%}
+html[data-theme] .email-hero-icon {--icon-x:0%;--icon-y:66.666%}
+html[data-theme] .v430-health-card:nth-child(1) .v430-health-icon {--icon-x:33.333%;--icon-y:0%}
+html[data-theme] .v430-health-card:nth-child(2) .v430-health-icon {--icon-x:100%;--icon-y:100%}
+html[data-theme] .v430-health-card:nth-child(3) .v430-health-icon,
+html[data-theme] .v430-health-card:nth-child(4) .v430-health-icon {--icon-x:100%;--icon-y:66.666%}
+html[data-theme] .v430-health-card:nth-child(5) .v430-health-icon {--icon-x:0%;--icon-y:100%}
+html[data-theme] .v430-health-card:nth-child(6) .v430-health-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .about-feature:nth-child(1) .about-feature-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .about-feature:nth-child(2) .about-feature-icon {--icon-x:100%;--icon-y:0%}
+html[data-theme] .about-feature:nth-child(3) .about-feature-icon {--icon-x:100%;--icon-y:33.333%}
+html[data-theme] .about-feature:nth-child(4) .about-feature-icon {--icon-x:100%;--icon-y:66.666%}
+html[data-theme] body #app .device-summary-cards .statcard .staticon,
+html[data-theme] body #app #customDashboardGrid .statcard .staticon {
+ background:transparent url('/assets/visual/operations-icons.png') 33.333% 0% / 400% 400% no-repeat!important;
+ border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px #0008)
+}
+html[data-theme] :is(.device-summary-cards,#customDashboardGrid) .staticon > svg {visibility:hidden!important}
+html[data-theme] body #app .device-summary-cards .statcard:nth-child(2) .staticon {background-position:0% 100%!important}
+html[data-theme] body #app .device-summary-cards .statcard:nth-child(3) .staticon {background-position:100% 0%!important}
+html[data-theme] body #app .device-summary-cards .statcard:nth-child(4) .staticon {background-position:66.666% 0%!important}
+html[data-theme] :is(.cards > .summary-action,.report-kpi)::before {
+ content:'';float:right;width:38px;height:38px;margin:0 12px 3px 6px;
+ background:transparent url('/assets/visual/operations-icons.png') 100% 0% / 400% 400% no-repeat;
+ filter:drop-shadow(0 3px 4px #0008);pointer-events:none
+}
+html[data-theme] .report-kpi::before {background-position:66.666% 66.666%}
+/* Individually matched artwork for each security and network tool. */
+html[data-theme] .cyber-tool-card .cyber-tool-card-icon,
+html[data-theme] .tool-card .tool-icon {
+ background-image:url('/assets/visual/security-icons.png')!important;
+ width:48px!important;height:48px!important;flex:0 0 48px!important;
+}
+html[data-theme] .cyber-tool-card:nth-child(1) .cyber-tool-card-icon {--icon-x:0%;--icon-y:0%}
+html[data-theme] .cyber-tool-card:nth-child(2) .cyber-tool-card-icon {--icon-x:33.333%;--icon-y:0%}
+html[data-theme] .cyber-tool-card:nth-child(3) .cyber-tool-card-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .cyber-tool-card:nth-child(4) .cyber-tool-card-icon {--icon-x:100%;--icon-y:0%}
+html[data-theme] .cyber-tool-card:nth-child(5) .cyber-tool-card-icon {--icon-x:0%;--icon-y:33.333%}
+html[data-theme] .cyber-tool-card:nth-child(6) .cyber-tool-card-icon {--icon-x:33.333%;--icon-y:33.333%}
+html[data-theme] .cyber-tool-card:nth-child(7) .cyber-tool-card-icon {--icon-x:66.666%;--icon-y:33.333%}
+html[data-theme] .cyber-tool-card:nth-child(8) .cyber-tool-card-icon {--icon-x:100%;--icon-y:33.333%}
+html[data-theme] .cyber-tool-card:nth-child(9) .cyber-tool-card-icon {--icon-x:0%;--icon-y:66.666%}
+html[data-theme] .cyber-tool-card:nth-child(10) .cyber-tool-card-icon {--icon-x:33.333%;--icon-y:66.666%}
+html[data-theme] .tool-card:nth-child(1) .tool-icon {--icon-x:100%;--icon-y:100%}
+html[data-theme] .tool-card:nth-child(2) .tool-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .tool-card:nth-child(3) .tool-icon {--icon-x:0%;--icon-y:33.333%}
+html[data-theme] .tool-card:nth-child(4) .tool-icon {--icon-x:33.333%;--icon-y:0%}
+html[data-theme] .tool-card:nth-child(5) .tool-icon {--icon-x:66.666%;--icon-y:66.666%}
+html[data-theme] .tool-card:nth-child(6) .tool-icon {--icon-x:100%;--icon-y:66.666%}
+/* Device summary accents have their own high-specificity defaults. */
+html[data-theme] body #app #view-devices .device-summary-cards .statcard .staticon {background:transparent url('/assets/visual/operations-icons.png') 33.333% 0% / 400% 400% no-repeat!important;border:0!important;box-shadow:none!important}
+html[data-theme] body #app #view-devices .device-summary-cards .statcard:nth-child(2) .staticon {background-position:0% 100%!important}
+html[data-theme] body #app #view-devices .device-summary-cards .statcard:nth-child(3) .staticon {background-position:100% 0%!important}
+html[data-theme] body #app #view-devices .device-summary-cards .statcard:nth-child(4) .staticon {background-position:66.666% 0%!important}
+html[data-theme] body #app .report-type-card.active .report-type-icon,
+html[data-theme] body #app .traffic-card-section-title .traffic-section-icon,
+html[data-theme] body #app .traffic-source-card.active .traffic-source-icon {
+ background:transparent url('/assets/visual/operations-icons.png') var(--icon-x,66.666%) var(--icon-y,66.666%) / 400% 400% no-repeat!important;
+ border:0!important;box-shadow:none!important
+}
+html[data-theme] body #app .report-kpi::before {background-position:66.666% 66.666%!important}
+html[data-theme] .traffic-source-icon {font-size:0!important}
+html[data-theme] .traffic-source-card[data-traffic-mode="unifi"] .traffic-source-icon,
+html[data-theme] .traffic-source-card[data-traffic-mode="snmp"] .traffic-source-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .traffic-source-card[data-traffic-mode="span"] .traffic-source-icon,
+html[data-theme] .traffic-source-card[data-traffic-mode="inline"] .traffic-source-icon {--icon-x:0%;--icon-y:100%}
+/* Customer, knowledge-base and notification cards. */
+html[data-theme] :is(#view-crm,#view-kb) .crm-customer-card::before,
+html[data-theme] #view-integrations .notify-card::before {
+ content:'';display:block;float:left;width:36px;height:36px;margin:0 10px 3px 0;
+ background:transparent url('/assets/visual/operations-icons.png') 0% 66.666% / 400% 400% no-repeat;
+ filter:drop-shadow(0 3px 4px #0008);pointer-events:none
+}
+html[data-theme] #view-kb .crm-customer-card::before {background-position:33.333% 66.666%}
+html[data-theme] #view-integrations .notify-card::before {float:right;margin:0 0 5px 8px;background-position:66.666% 0%}
+html[data-theme] #view-integrations .notify-card:nth-child(2)::before {background-position:0% 100%}
+html[data-theme] #view-integrations .notify-card:nth-child(3)::before {background-image:url('/assets/visual/security-icons.png');background-position:66.666% 33.333%}
