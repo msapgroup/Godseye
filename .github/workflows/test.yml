@@ -19,6 +19,7 @@ jobs:
       - run: >-
           PYTHONPATH=. pytest -q
           tests/test_v430_remote_access_hardening.py
+          tests/test_imagemath_guard.py
           tests/test_v430_ui_release.py
           tests/test_v431_remote_agent_handoff.py
           tests/test_v431_agent_ticket_and_remote_storage.py

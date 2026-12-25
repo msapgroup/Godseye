@@ -4518,10 +4518,10 @@ def windows_remote_agent_frame(session_id: int, req: WindowsRemoteFrameRequest, 
             raise HTTPException(400,"Invalid remote JPEG frame")
         try:
             import io
-            with Image.open(io.BytesIO(raw)) as image:
+            with Image.open(io.BytesIO(raw), formats=("JPEG",)) as image:
                 if image.format != "JPEG": raise HTTPException(400,"Remote frame must be JPEG")
                 image.verify()
-            with Image.open(io.BytesIO(raw)) as image:
+            with Image.open(io.BytesIO(raw), formats=("JPEG",)) as image:
                 actual_width,actual_height=image.size
         except HTTPException:
             raise
