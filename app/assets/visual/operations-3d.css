@@ -147,3 +147,50 @@ html[data-theme] #view-kb .crm-customer-card::before {background-position:33.333
 html[data-theme] #view-integrations .notify-card::before {float:right;margin:0 0 5px 8px;background-position:66.666% 0%}
 html[data-theme] #view-integrations .notify-card:nth-child(2)::before {background-position:0% 100%}
 html[data-theme] #view-integrations .notify-card:nth-child(3)::before {background-image:url('/assets/visual/security-icons.png');background-position:66.666% 33.333%}
+
+/* Explicit Network Tools mappings stay correct when cards are rearranged. */
+html[data-theme] .tool-card .tool-icon {font-size:0!important}
+html[data-theme] .tool-card[data-visual-icon="ping"] .tool-icon {--icon-x:100%;--icon-y:100%}
+html[data-theme] .tool-card[data-visual-icon="traceroute"] .tool-icon,
+html[data-theme] .tool-card[data-visual-icon="network-discovery"] .tool-icon,
+html[data-theme] .tool-card[data-visual-icon="gateway-internet"] .tool-icon {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] .tool-card[data-visual-icon="dns-lookup"] .tool-icon,
+html[data-theme] .tool-card[data-visual-icon="website-monitor-test"] .tool-icon {--icon-x:0%;--icon-y:33.333%}
+html[data-theme] .tool-card[data-visual-icon="port-scan"] .tool-icon {--icon-x:33.333%;--icon-y:0%}
+html[data-theme] .tool-card[data-visual-icon="device-info"] .tool-icon,
+html[data-theme] .tool-card[data-visual-icon="device-information"] .tool-icon {--icon-x:100%;--icon-y:66.666%}
+html[data-theme] .tool-card[data-visual-icon="wake-on-lan"] .tool-icon {--icon-x:66.666%;--icon-y:66.666%}
+
+/* Users and Permissions, Audit Log, and mail workspace card artwork. */
+html[data-theme] #view-users .up-header-icon,
+html[data-theme] #view-users .up-card h2::before,
+html[data-theme] #view-users .up-role-icon,
+html[data-theme] #view-users .up-metrics > div::before,
+html[data-theme] #view-audit .audit-summary button::before,
+html[data-theme] #view-audit .audit-action-icon,
+html[data-theme] #view-email .v430-mail-logo {
+ --icon-x:0%;--icon-y:0%;
+ background:transparent url('/assets/visual/admin-icons.png') var(--icon-x) var(--icon-y) / 400% 400% no-repeat!important;
+ border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px #0008)
+}
+html[data-theme] #view-users .up-header-icon {font-size:0!important;flex:0 0 56px}
+html[data-theme] #view-users .up-card h2::before {content:'';display:inline-block;width:32px;height:32px;vertical-align:middle;margin-right:8px}
+html[data-theme] #view-users .up-editor h2::before {--icon-x:33.333%;--icon-y:0%}
+html[data-theme] #view-users .up-create h2::before {--icon-x:66.666%;--icon-y:0%}
+html[data-theme] #view-users .up-guide h2::before {--icon-x:100%;--icon-y:0%}
+html[data-theme] #view-users .up-role-icon {display:inline-block;width:25px;height:25px;vertical-align:middle;--icon-x:0%;--icon-y:33.333%}
+html[data-theme] #view-users .up-metrics > div::before {content:'';display:block;width:29px;height:29px;margin:0 auto 3px;--icon-x:0%;--icon-y:33.333%}
+html[data-theme] #view-audit .audit-summary button::before {content:'';float:right;width:38px;height:38px;margin-right:16px;--icon-x:33.333%;--icon-y:33.333%}
+html[data-theme] #view-audit .audit-summary button[data-audit-filter="access"]::before {--icon-x:66.666%;--icon-y:33.333%}
+html[data-theme] #view-audit .audit-summary button[data-audit-filter="endpoint"]::before {--icon-x:100%;--icon-y:33.333%}
+html[data-theme] #view-audit .audit-summary button[data-audit-filter="review"]::before {--icon-x:33.333%;--icon-y:66.666%}
+html[data-theme] #view-audit .audit-action-icon {--icon-x:33.333%;--icon-y:66.666%}
+html[data-theme] #view-audit .audit-action-icon.access {--icon-x:66.666%;--icon-y:33.333%}
+html[data-theme] #view-audit .audit-action-icon.endpoint {--icon-x:100%;--icon-y:33.333%}
+html[data-theme] #view-audit .audit-action-icon.administration {--icon-x:0%;--icon-y:66.666%}
+html[data-theme] #view-audit .audit-action-icon svg {visibility:hidden!important}
+html[data-theme] #view-email .v430-mail-logo {font-size:0!important;--icon-x:66.666%;--icon-y:66.666%}
+html[data-theme] #view-email .v430-email-account-card:nth-child(3) .v430-mail-logo {--icon-x:100%;--icon-y:66.666%}
+html[data-theme] #view-email .v430-email-account-card:nth-child(4) .v430-mail-logo {--icon-x:0%;--icon-y:100%}
+html[data-theme] #view-users .up-header {justify-content:flex-start!important}
+html[data-theme] #view-users .up-header > div:last-child {margin-left:0!important}
