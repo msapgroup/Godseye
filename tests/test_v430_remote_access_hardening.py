@@ -25,6 +25,12 @@ def _jpeg_bytes(width=10, height=6, value=(12, 34, 56)):
 
 
 def test_remote_access_requires_240_and_separate_control_approval(tmp_path, monkeypatch):
+    opened_formats = []
+    original_open = Image.open
+    def tracked_open(*args, **kwargs):
+        opened_formats.append(kwargs.get("formats"))
+        return original_open(*args, **kwargs)
+    monkeypatch.setattr(Image, "open", tracked_open)
     old_db = main.DB_PATH
     old_base = main.BASE_DIR
     main.DB_PATH = tmp_path / "remote-v430.db"
@@ -99,6 +105,7 @@ def test_remote_access_requires_240_and_separate_control_approval(tmp_path, monk
                 json={"image_base64": base64.b64encode(first).decode(), "width": 999, "height": 999},
             )
             assert good_frame.status_code == 200, good_frame.text
+            assert opened_formats and all(formats == ("JPEG",) for formats in opened_formats)
             assert good_frame.json()["sequence"] == 1
             assert good_frame.json()["width"] == 10
             assert good_frame.json()["height"] == 6
